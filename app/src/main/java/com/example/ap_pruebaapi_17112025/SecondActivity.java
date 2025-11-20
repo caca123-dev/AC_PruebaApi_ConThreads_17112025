@@ -21,6 +21,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class SecondActivity extends AppCompatActivity {
     // Campos del formulario para crear/editar productos
     private EditText etIdEmpresa, etProducto, etPrecio, etUnidadMedida, etCategoria;
@@ -32,6 +35,7 @@ public class SecondActivity extends AppCompatActivity {
     private ArrayList<Producto> listaProductos;
     private ProductoAdapter adapter;
     private final String apiUrl = "http://demoapi.somee.com/api/productos";
+    private final ExecutorService executorService = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,7 +85,7 @@ public class SecondActivity extends AppCompatActivity {
     }
 
     private void cargarProductos() {
-        new Thread(() -> {
+        executorService.execute(() -> {
             HttpURLConnection con = null;
             BufferedReader reader = null;
             try {
@@ -142,7 +146,7 @@ public class SecondActivity extends AppCompatActivity {
                     con.disconnect();
                 }
             }
-        }).start();
+        });
     }
 
     /**
@@ -193,7 +197,7 @@ public class SecondActivity extends AppCompatActivity {
         Toast.makeText(this, "Producto agregado exitosamente", Toast.LENGTH_LONG).show();
         limpiarFormulario();
 
-        new Thread(() -> {
+        executorService.execute(() -> {
             HttpURLConnection con = null;
             try {
                 URL url = new URL(apiUrl);
@@ -238,7 +242,7 @@ public class SecondActivity extends AppCompatActivity {
                     con.disconnect();
                 }
             }
-        }).start();
+        });
     }
 
     /**
